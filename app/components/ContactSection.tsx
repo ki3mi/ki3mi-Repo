@@ -73,7 +73,7 @@ export function ContactSection() {
             <div className="space-y-2 sm:space-y-3">
               {[
                 { icon: GithubLogo, label: "GitHub", handle: "https://github.com/ki3mi", url:"https://github.com/ki3mi" },
-                { icon: LinkedinLogo, label: "LinkedIn", handle: "@joseccente", url:"https://www.linkedin.com/in/jose-ccente-mejia-3b2b37278/" },
+                { icon: LinkedinLogo, label: "LinkedIn", handle: "@joseccente", url:"https://www.linkedin.com/in/jose-carlos-ccente-mejia-3b2b37278/" },
                 { icon: Envelope, label: "Email", handle: "ki3minpc@gmail.com", url:"#" },
                 { icon: WhatsappLogo, label: "WhatsApp", handle: "+51 999690202", url:"https://wa.me/51999690202?text=Hola%20Jose!%20Vi%20tu%20portfolio%20y%20me%20gustaria%20contactarme%20contigo." },
               ].map((link) => (
