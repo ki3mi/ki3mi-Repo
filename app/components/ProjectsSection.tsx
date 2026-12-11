@@ -5,7 +5,27 @@ import { motion, useReducedMotion } from "motion/react";
 import { FolderOpen, ArrowSquareOut, GitBranch } from "@phosphor-icons/react";
 import { ASCII_FRAME_TOP, ASCII_FRAME_BOT } from "~/lib/ascii-art";
 
-const projects = [
+interface Project {
+  title: string;
+  description: string;
+  tech: string[];
+  year: string;
+  repo: string;
+  link: string;
+  image?: string;
+}
+
+const projects: Project[] = [
+  {
+    title: "Senda-AI",
+    description:
+      "Open source desktop app (Electron + React) to organize courses, materials and study progress locally, with a built-in MCP server that lets AI agents query content and register progress. (Espacio de estudio)",
+    tech: ["Electron", "React", "SQLite", "MCP"],
+    year: "2026",
+    repo: "https://github.com/ki3mi/Senda-AI",
+    link: "/senda-ai",
+    image: "/resources/SendaAI/img-agent-with-mcp-in-class.png",
+  },
   {
     title: "MxFood-System",
     description: "A web application developed with Spring Boot 3 and Java 17 for managing a Mexican restaurant. It provides a comprehensive POS (Point of Sale) system featuring menu management, sales, delivery orders, user management, and metrics.",
@@ -40,7 +60,7 @@ const projects = [
   },
 ];
 
-function ProjectCard({ project, index }: { project: typeof projects[number]; index: number }) {
+function ProjectCard({ project, index }: { project: Project; index: number }) {
   const [isHovered, setIsHovered] = useState(false);
   const reduce = useReducedMotion();
 
@@ -67,6 +87,21 @@ function ProjectCard({ project, index }: { project: typeof projects[number]; ind
             {project.title.toLowerCase().replace(/\s+/g, "-")} — bash
           </span>
         </div>
+
+        {project.image && (
+          <div
+            className="overflow-hidden border-b border-surface bg-black/40 transition-all duration-300 ease-out
+              max-h-56 opacity-100 motion-reduce:transition-none
+              md:max-h-0 md:opacity-0 md:group-hover:max-h-56 md:group-hover:opacity-100"
+          >
+            <img
+              src={project.image}
+              alt={`Vista previa de ${project.title}`}
+              loading="lazy"
+              className="w-full h-36 sm:h-44 object-cover object-top"
+            />
+          </div>
+        )}
 
         <div className="p-4 sm:p-5 space-y-3 sm:space-y-4 flex flex-col flex-1">
           <div className="flex items-start justify-between gap-4">

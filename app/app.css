@@ -11,6 +11,17 @@
   --color-dim-gray: #6b7280;
   --font-sans: "JetBrains Mono", ui-monospace, monospace;
   --font-pixel: "Press Start 2P", ui-monospace, monospace;
+
+  /* Landing Senda-AI */
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --color-senda-bg: #0a0b10;
+  --color-senda-panel: #10131c;
+  --color-senda-line: #212736;
+  --color-senda-text: #e7eaf3;
+  --color-senda-muted: #8d95ab;
+  --color-senda-cyan: #22d3ee;
+  --color-senda-blue: #4f8cff;
+  --color-senda-violet: #a855f7;
 }
 
 html {
