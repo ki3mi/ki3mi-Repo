@@ -1,6 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { SectionHeader } from "~/components/SectionHeader";
+import { SkillSphere } from "~/components/ascii/SkillSphere";
 
 const skills = [
   { name: "React", level: 5, category: "frontend" },
@@ -26,6 +29,8 @@ const skillImages: Record<string, string> = {
   MySQL: "/mysql.png",
 };
 
+const sphereItems = skills.map(({ name }) => ({ name, image: skillImages[name] }));
+
 function SkillIcon({ name }: { name: string }) {
   return (
     <span
@@ -39,7 +44,17 @@ function SkillIcon({ name }: { name: string }) {
   );
 }
 
-function SkillBadge({ name, level, index }: { name: string; level: number; index: number }) {
+function SkillBadge({
+  name,
+  level,
+  index,
+  onActive,
+}: {
+  name: string;
+  level: number;
+  index: number;
+  onActive: (name: string | null) => void;
+}) {
   const reduce = useReducedMotion();
   const img = skillImages[name];
 
@@ -48,18 +63,20 @@ function SkillBadge({ name, level, index }: { name: string; level: number; index
       initial={reduce ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.06 }}
+      onPointerEnter={() => onActive(name)}
+      onPointerLeave={() => onActive(null)}
       className="group relative"
     >
       <div
         className="border border-surface bg-dark-bg p-3 sm:p-4 flex flex-col items-center gap-2
-          hover:border-yellow-accent/60 transition-all duration-300 cursor-default min-w-[80px] sm:min-w-[100px]
+          hover:border-yellow-accent/60 hover:-translate-y-1 hover:shadow-[4px_4px_0_#4a4502] transition-all duration-200 cursor-default
           text-terminal-gray group-hover:text-yellow-accent"
       >
         {img && <SkillIcon name={name} />}
         <span className="text-[10px] sm:text-xs font-mono text-dim-gray group-hover:text-terminal-gray transition-colors duration-300 text-center">
           {name}
         </span>
-        <div className="w-full flex gap-[2px]">
+        <div className="w-full flex gap-[2px]" role="img" aria-label={`Nivel ${level} de 5`}>
           {Array.from({ length: 5 }).map((_, i) => (
             <div
               key={i}
@@ -77,36 +94,27 @@ function SkillBadge({ name, level, index }: { name: string; level: number; index
 }
 
 export function SkillsSection() {
-  const reduce = useReducedMotion();
+  const [active, setActive] = useState<string | null>(null);
 
   return (
-    <div className="space-y-12">
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="space-y-4"
-      >
-        <div className="flex items-center gap-2 text-xs text-dim-gray mb-2">
-          <span className="text-matrix-green">$</span>
-          <span className="text-yellow-accent">cat</span>
-          <span>~/tech_stack.json</span>
+    <div className="space-y-8">
+      <SectionHeader command="cat" args="~/tech_stack.json" title="Tech_Stack">
+        Tools and technologies I use daily to bring ideas to life.
+      </SectionHeader>
+
+      <div className="grid lg:grid-cols-2 gap-8 items-center">
+        <SkillSphere items={sphereItems} active={active} className="h-[300px] sm:h-[400px]" />
+        <div className="grid grid-cols-3 gap-3 sm:gap-4">
+          {skills.map((skill, i) => (
+            <SkillBadge
+              key={skill.name}
+              name={skill.name}
+              level={skill.level}
+              index={i}
+              onActive={setActive}
+            />
+          ))}
         </div>
-
-        <h2 className="font-pixel text-yellow-accent text-xs sm:text-sm uppercase tracking-wider">
-          Tech_Stack
-        </h2>
-
-        <p className="text-xs sm:text-sm text-dim-gray max-w-xl leading-relaxed">
-          <span className="text-matrix-green">//</span> Tools and technologies
-          I use daily to bring ideas to life.
-        </p>
-      </motion.div>
-
-      <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
-        {skills.map((skill, i) => (
-          <SkillBadge key={skill.name} name={skill.name} level={skill.level} index={i} />
-        ))}
       </div>
     </div>
   );

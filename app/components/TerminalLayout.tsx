@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useState, useEffect, useRef } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, MotionConfig, type Variants } from "motion/react";
 import { List, X } from "@phosphor-icons/react";
 import { useTerminalTabs, TABS, type TabId } from "~/hooks/useTerminalTabs";
 
@@ -13,6 +13,13 @@ interface TerminalLayoutProps {
   contact: ReactNode;
   footer?: ReactNode;
 }
+
+// La pestaña entra desde el fondo, girando hacia el lado de la navegación.
+const TAB_VARIANTS: Variants = {
+  enter: (dir: number) => ({ opacity: 0, z: -160, rotateY: dir * 12 }),
+  center: { opacity: 1, z: 0, rotateY: 0 },
+  exit: (dir: number) => ({ opacity: 0, z: -90, rotateY: dir * -8 }),
+};
 
 const TAB_IMAGES: Record<TabId, string> = {
   home: "/home.png",
@@ -79,6 +86,8 @@ export function TerminalLayout({
   const [time, setTime] = useState("");
   const [history, setHistory] = useState<TabId[]>(["home"]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [nav, setNav] = useState({ tab: activeTab, dir: 1 });
+  const scrollRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -129,7 +138,10 @@ export function TerminalLayout({
     contact,
   };
 
-  const tabIndex = TABS.findIndex((t) => t.id === activeTab);
+  const indexOf = (id: TabId) => TABS.findIndex((t) => t.id === id);
+  if (nav.tab !== activeTab) {
+    setNav({ tab: activeTab, dir: Math.sign(indexOf(activeTab) - indexOf(nav.tab)) });
+  }
 
   return (
     <div className="h-[100dvh] flex flex-col bg-dark-navy font-mono overflow-hidden">
@@ -206,7 +218,7 @@ export function TerminalLayout({
         </AnimatePresence>
       </div>
 
-      <div className="flex-1 overflow-y-auto overflow-x-hidden" style={{ zoom: 1.25 }}>
+      <div ref={scrollRef} className="flex-1 overflow-y-auto overflow-x-hidden" style={{ zoom: 1.25 }}>
         <div className="min-h-full p-4 sm:p-6 md:p-8">
           <div className="flex items-center gap-2 text-xs text-dim-gray mb-4 shrink-0">
             <span className="text-matrix-green">$</span>
@@ -214,17 +226,28 @@ export function TerminalLayout({
             <span>{TABS.find((t) => t.id === activeTab)?.label}</span>
           </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          <MotionConfig reducedMotion="user">
+            <AnimatePresence
+              mode="wait"
+              custom={nav.dir}
+              onExitComplete={() => scrollRef.current?.scrollTo({ top: 0, behavior: "instant" })}
             >
-              {contentMap[activeTab]}
-            </motion.div>
-          </AnimatePresence>
+              <motion.div
+                key={activeTab}
+                custom={nav.dir}
+                variants={TAB_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transformTemplate={(_, generated) =>
+                  !generated || generated === "none" ? "none" : `perspective(1200px) ${generated}`
+                }
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              >
+                {contentMap[activeTab]}
+              </motion.div>
+            </AnimatePresence>
+          </MotionConfig>
 
           {activeTab === "contact" && footer}
         </div>

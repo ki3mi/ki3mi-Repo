@@ -11,17 +11,6 @@
   --color-dim-gray: #6b7280;
   --font-sans: "JetBrains Mono", ui-monospace, monospace;
   --font-pixel: "Press Start 2P", ui-monospace, monospace;
-
-  /* Landing Senda-AI */
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --color-senda-bg: #0a0b10;
-  --color-senda-panel: #10131c;
-  --color-senda-line: #212736;
-  --color-senda-text: #e7eaf3;
-  --color-senda-muted: #8d95ab;
-  --color-senda-cyan: #22d3ee;
-  --color-senda-blue: #4f8cff;
-  --color-senda-violet: #a855f7;
 }
 
 html {
@@ -158,6 +147,7 @@ body {
     transparent 50%,
     rgba(0, 255, 65, 0.02) 100%
   );
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.35);
   pointer-events: none;
   z-index: 100;
 }
@@ -189,4 +179,54 @@ body {
   color: var(--color-yellow-accent);
   animation: glitch-2 0.4s steps(1) infinite;
   z-index: -1;
+}
+
+/* Título extruido: capas duras, sin desenfoque */
+.extrude-title {
+  text-shadow:
+    1px 1px 0 #8f8604,
+    2px 2px 0 #6e6703,
+    3px 3px 0 #4a4502,
+    4px 4px 0 #2b2801;
+}
+
+.crt-screen {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 255, 65, 0.035) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* Encendido de un tubo CRT: una línea que se abre */
+@keyframes crt-power-on {
+  0% { transform: scale(0.1, 0.01); filter: brightness(8); }
+  40% { transform: scale(1, 0.01); filter: brightness(8); }
+  100% { transform: none; filter: none; }
+}
+
+.crt-power-on {
+  background-color: var(--color-dark-bg);
+  animation: crt-power-on 0.35s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-crt-on,
+  .animate-blink,
+  .crt-power-on,
+  .animate-scanline,
+  .animate-pixel-fade,
+  .glitch:hover::before,
+  .glitch:hover::after {
+    animation: none;
+  }
+
+  .glitch:hover::before,
+  .glitch:hover::after {
+    opacity: 0;
+  }
 }

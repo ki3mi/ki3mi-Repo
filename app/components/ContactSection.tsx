@@ -2,20 +2,25 @@
 
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { SectionHeader } from "~/components/SectionHeader";
+import { AsciiAt } from "~/components/ascii/AsciiAt";
+import { AsciiButton } from "~/components/ascii/AsciiButton";
 import { Envelope, GithubLogo, LinkedinLogo, WhatsappLogo } from "@phosphor-icons/react";
 
 export function ContactSection() {
   const [formState, setFormState] = useState({ name: "", email: "", message: "" });
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [failed, setFailed] = useState(false);
   const reduce = useReducedMotion();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSending(true);
+    setFailed(false);
 
     try {
-      await fetch("https://formsubmit.co/ajax/ki3minpc@gmail.com", {
+      const response = await fetch("https://formsubmit.co/ajax/ki3minpc@gmail.com", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -25,39 +30,22 @@ export function ContactSection() {
           _subject: "Trabajo",
         }),
       });
-      setSending(false);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       setSent(true);
       setFormState({ name: "", email: "", message: "" });
+      setTimeout(() => setSent(false), 4000);
     } catch {
+      setFailed(true);
+    } finally {
       setSending(false);
     }
-
-    setTimeout(() => setSent(false), 4000);
   };
 
   return (
-    <div className="space-y-12">
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="space-y-4"
-      >
-        <div className="flex items-center gap-2 text-xs text-dim-gray mb-2">
-          <span className="text-matrix-green">$</span>
-          <span className="text-yellow-accent">./send_message</span>
-          <span>--to developer</span>
-        </div>
-
-        <h2 className="font-pixel text-yellow-accent text-xs sm:text-sm uppercase tracking-wider">
-          Contact
-        </h2>
-
-        <p className="text-xs sm:text-sm text-dim-gray max-w-xl leading-relaxed">
-          <span className="text-matrix-green">//</span> Have a project in mind
-          or just want to say hi? Drop me a message.
-        </p>
-      </motion.div>
+    <div className="space-y-8">
+      <SectionHeader command="./send_message" args="--to developer" title="Contact">
+        Have a project in mind or just want to say hi? Drop me a message.
+      </SectionHeader>
 
       <div className="grid md:grid-cols-5 gap-6 sm:gap-8 items-start">
         <motion.div
@@ -74,7 +62,7 @@ export function ContactSection() {
               {[
                 { icon: GithubLogo, label: "GitHub", handle: "https://github.com/ki3mi", url:"https://github.com/ki3mi" },
                 { icon: LinkedinLogo, label: "LinkedIn", handle: "@joseccente", url:"https://www.linkedin.com/in/jose-carlos-ccente-mejia-3b2b37278/" },
-                { icon: Envelope, label: "Email", handle: "ki3minpc@gmail.com", url:"#" },
+                { icon: Envelope, label: "Email", handle: "ki3minpc@gmail.com", url:"mailto:ki3minpc@gmail.com" },
                 { icon: WhatsappLogo, label: "WhatsApp", handle: "+51 999690202", url:"https://wa.me/51999690202?text=Hola%20Jose!%20Vi%20tu%20portfolio%20y%20me%20gustaria%20contactarme%20contigo." },
               ].map((link) => (
                 <a
@@ -97,18 +85,7 @@ export function ContactSection() {
             </div>
           </div>
 
-          <div className="border border-surface bg-dark-bg p-4 sm:p-5 hidden md:block">
-            <p className="text-[10px] sm:text-xs text-dim-gray font-mono mb-1.5 sm:mb-2">
-              <span className="text-yellow-accent">$</span> pgp_key
-            </p>
-            <pre className="text-[0.35rem] sm:text-[0.4rem] text-dim-gray leading-tight">
-              <code>
-                {"─────BEGIN PGP PUBLIC KEY─────\n"}
-                {"mQINBF8AAAABEQAA...\n"}
-                {"──────END PGP PUBLIC KEY──────"}
-              </code>
-            </pre>
-          </div>
+          <AsciiAt celebrate={sent} className="h-[180px] md:h-[230px]" />
         </motion.div>
 
         <motion.form
@@ -166,33 +143,15 @@ export function ContactSection() {
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={sending || sent}
-            className="w-full py-2.5 sm:py-3 bg-matrix-green text-dark-navy font-bold text-xs sm:text-sm font-mono
-              hover:bg-yellow-accent transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
-          >
-            {sending ? "Sending..." : sent ? "[✓] Message sent!" : "$ ./send_message"}
-          </button>
-        </motion.form>
-
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="border border-surface bg-dark-bg p-4 sm:p-5 md:hidden"
-        >
-          <p className="text-[10px] sm:text-xs text-dim-gray font-mono mb-1.5 sm:mb-2">
-            <span className="text-yellow-accent">$</span> pgp_key
+          <div className="pr-2">
+            <AsciiButton type="submit" disabled={sending || sent} className="w-full mr-0">
+              {sending ? "Sending..." : sent ? "✓ Message sent!" : "$ ./send_message"}
+            </AsciiButton>
+          </div>
+          <p role="status" className="min-h-4 text-xs text-yellow-accent">
+            {failed && "ERR: message not sent. Try again or email me directly."}
           </p>
-          <pre className="text-[0.35rem] sm:text-[0.4rem] text-dim-gray leading-tight">
-            <code>
-              {"─────BEGIN PGP PUBLIC KEY─────\n"}
-              {"mQINBF8AAAABEQAA...\n"}
-              {"──────END PGP PUBLIC KEY──────"}
-            </code>
-          </pre>
-        </motion.div>
+        </motion.form>
       </div>
     </div>
   );

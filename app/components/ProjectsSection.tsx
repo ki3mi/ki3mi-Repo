@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { FolderOpen, ArrowSquareOut, GitBranch } from "@phosphor-icons/react";
+import { SectionHeader } from "~/components/SectionHeader";
+import { TiltCard } from "~/components/ascii/TiltCard";
+import { FolderOpen, ArrowSquareOut, GitBranch, type Icon } from "@phosphor-icons/react";
+import { NODO_REPO_URL, NODO_URL, SENDA_REPO_URL, SENDA_URL } from "~/lib/links";
 import { ASCII_FRAME_TOP, ASCII_FRAME_BOT } from "~/lib/ascii-art";
 
 interface Project {
@@ -22,9 +24,9 @@ const projects: Project[] = [
       "Open source desktop app (Electron + React) to organize courses, materials and study progress locally, with a built-in MCP server that lets AI agents query content and register progress. (Espacio de estudio)",
     tech: ["Electron", "React", "SQLite", "MCP"],
     year: "2026",
-    repo: "https://github.com/ki3mi/Senda-AI",
-    link: "/senda-ai",
-    image: "/resources/SendaAI/img-agent-with-mcp-in-class.png",
+    repo: SENDA_REPO_URL,
+    link: SENDA_URL,
+    image: "/projects/senda-ai.webp",
   },
   {
     title: "MxFood-System",
@@ -41,6 +43,16 @@ const projects: Project[] = [
     year: "2024",
     repo: "https://github.com/ki3mi/Tecnology-store",
     link: "https://conti-project.vercel.app/",
+  },
+  {
+    title: "Nodo-RAG",
+    description:
+      "Online store with a RAG assistant that answers from its own catalog, reading prices and stock live from PostgreSQL. Hybrid retrieval with pgvector and local models through Ollama, plus an admin panel.",
+    tech: ["React", "FastAPI", "pgvector", "Ollama"],
+    year: "2026",
+    repo: NODO_REPO_URL,
+    link: NODO_URL,
+    image: "/projects/nodo-rag.webp",
   },
   {
     title: "TheMazeWarrior",
@@ -60,122 +72,94 @@ const projects: Project[] = [
   },
 ];
 
+function ProjectLink({ href, icon: Icon, label, title }: { href: string; icon: Icon; label: string; title: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${label}: ${title}`}
+      className="flex items-center gap-1.5 border border-matrix-green/60 px-2.5 py-1.5 text-matrix-green
+        transition-colors duration-100
+        hover:border-yellow-accent hover:bg-yellow-accent hover:text-dark-navy
+        active:bg-matrix-green
+        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-accent"
+    >
+      <Icon size={12} />$ {label}
+    </a>
+  );
+}
+
 function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const [isHovered, setIsHovered] = useState(false);
   const reduce = useReducedMotion();
+  const featured = Boolean(project.image);
 
   return (
     <motion.div
       initial={reduce ? false : { opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: index * 0.12 }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className="group h-full"
+      transition={{ duration: 0.5, delay: index * 0.08 }}
+      // En móvil las destacadas van primero; en rejilla, el orden evita huecos.
+      className={featured ? "max-md:-order-1 md:col-span-2" : undefined}
     >
-      <div
-        className="border border-surface bg-dark-bg overflow-hidden flex flex-col h-full
-          hover:border-matrix-green/50 transition-all duration-300"
+      <TiltCard
+        max={featured ? 4 : 8}
+        className="h-full"
       >
-        <div className="flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-surface/50 border-b border-surface">
-          <div className="flex gap-1.5">
-            <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-red-500/60" />
-            <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-yellow-accent/60" />
-            <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-matrix-green/60" />
+        <div
+          className="border border-matrix-green/25 bg-dark-bg flex flex-col h-full [transform-style:preserve-3d]
+            group-hover:border-matrix-green transition-colors duration-200"
+        >
+          <div className="flex items-center justify-between gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-surface border-b border-matrix-green/25 text-[10px] sm:text-xs text-dim-gray">
+            <span className="truncate">
+              <span className="text-matrix-green">▣</span>{" "}
+              {project.title.toLowerCase().replace(/\s+/g, "-")} — bash
+            </span>
+            <span className="shrink-0">{project.year}</span>
           </div>
-          <span className="text-[10px] sm:text-xs text-dim-gray ml-2 font-mono truncate">
-            {project.title.toLowerCase().replace(/\s+/g, "-")} — bash
-          </span>
-        </div>
 
-        {project.image && (
-          <div
-            className="overflow-hidden border-b border-surface bg-black/40 transition-all duration-300 ease-out
-              max-h-56 opacity-100 motion-reduce:transition-none
-              md:max-h-0 md:opacity-0 md:group-hover:max-h-56 md:group-hover:opacity-100"
-          >
-            <img
-              src={project.image}
-              alt={`Vista previa de ${project.title}`}
-              loading="lazy"
-              className="w-full h-36 sm:h-44 object-cover object-top"
-            />
-          </div>
-        )}
-
-        <div className="p-4 sm:p-5 space-y-3 sm:space-y-4 flex flex-col flex-1">
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <FolderOpen
-                  size={16}
-                  className="text-matrix-green shrink-0"
-                  weight="duotone"
+          <div className={`flex flex-1 flex-col [transform-style:preserve-3d] ${featured ? "sm:flex-row" : ""}`}>
+            {project.image && (
+              <div className="p-4 pb-0 sm:p-5 sm:pr-0 sm:w-1/2 shrink-0 [transform:translateZ(30px)]">
+                <img
+                  src={project.image}
+                  alt={`Vista previa de ${project.title}`}
+                  loading="lazy"
+                  className="w-full h-36 sm:h-full sm:max-h-60 object-cover object-top border border-matrix-green/40"
                 />
-                <h3 className="text-xs sm:text-sm font-bold text-terminal-gray group-hover:text-matrix-green transition-colors duration-200">
+              </div>
+            )}
+
+            <div className="p-4 sm:p-5 space-y-3 sm:space-y-4 flex flex-col flex-1 min-w-0 [transform-style:preserve-3d]">
+              <div className="flex items-center gap-2 [transform:translateZ(36px)]">
+                <FolderOpen size={18} className="text-matrix-green shrink-0" weight="duotone" />
+                <h3 className="text-sm sm:text-base font-bold text-terminal-gray group-hover:text-matrix-green transition-colors duration-200">
                   {project.title}
                 </h3>
               </div>
-              <p className="text-[10px] sm:text-xs text-dim-gray font-mono">
-                <span className="text-yellow-accent">cat</span> ./README.md
+
+              <p className="text-[11px] sm:text-xs text-dim-gray leading-relaxed flex-1">
+                {project.description}
               </p>
-            </div>
-            <span className="text-[10px] sm:text-xs text-dim-gray font-mono shrink-0">{project.year}</span>
-          </div>
 
-          <p className="text-[10px] sm:text-xs text-dim-gray leading-relaxed flex-1">
-            {project.description}
-          </p>
+              <div className="flex flex-wrap gap-1.5 sm:gap-2 [transform:translateZ(14px)]">
+                {project.tech.map((t) => (
+                  <span key={t} className="text-[10px] px-1.5 sm:px-2 py-0.5 border border-surface text-terminal-gray">
+                    {t}
+                  </span>
+                ))}
+              </div>
 
-          <div className="space-y-2 sm:space-y-3">
-            <div className="flex flex-wrap gap-1.5 sm:gap-2">
-              {project.tech.map((t) => (
-                <span
-                  key={t}
-                  className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 border border-surface text-dim-gray font-mono"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-
-            <motion.div
-              initial={false}
-              animate={{
-                height: isHovered ? "auto" : 0,
-                opacity: isHovered ? 1 : 0,
-              }}
-              transition={{ duration: 0.2 }}
-              className="overflow-hidden"
-            >
-              <div className="flex items-center gap-3 pt-1 text-[10px] sm:text-xs text-matrix-green">
-                {project.repo && (
-                  <a
-                    href={project.repo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 hover:text-yellow-accent transition-colors"
-                  >
-                    <GitBranch size={12} />
-                    $ repo
-                  </a>
-                )}
-                {project.link && (
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 hover:text-yellow-accent transition-colors"
-                  >
-                    <ArrowSquareOut size={12} />
-                    $ link
-                  </a>
+              <div className="flex flex-wrap items-center gap-3 text-[11px] sm:text-xs [transform:translateZ(24px)]">
+                <ProjectLink href={project.repo} icon={GitBranch} label="repo" title={project.title} />
+                {project.link && project.link !== project.repo && (
+                  <ProjectLink href={project.link} icon={ArrowSquareOut} label="link" title={project.title} />
                 )}
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
-      </div>
+      </TiltCard>
     </motion.div>
   );
 }
@@ -184,49 +168,31 @@ export function ProjectsSection() {
   const reduce = useReducedMotion();
 
   return (
-    <div className="space-y-12">
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="space-y-4"
-      >
-        <div className="flex items-center gap-2 text-xs text-dim-gray mb-2">
-          <span className="text-matrix-green">$</span>
-          <span className="text-yellow-accent">ls</span>
-          <span>-la ~/projects/</span>
-        </div>
+    <div className="space-y-8">
+      <SectionHeader command="ls" args="-la ~/projects/" title="Projects">
+        A selection of projects I&apos;ve built. Each one taught me something new.
+      </SectionHeader>
 
-        <h2 className="font-pixel text-yellow-accent text-xs sm:text-sm uppercase tracking-wider">
-          Projects
-        </h2>
-
-        <p className="text-xs sm:text-sm text-dim-gray max-w-xl leading-relaxed">
-          <span className="text-matrix-green">//</span> A selection of projects
-          I&apos;ve built. Each one taught me something new.
-        </p>
-      </motion.div>
-
-      <div className="grid md:grid-cols-3 gap-4 sm:gap-6">
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {projects.map((project, i) => (
           <ProjectCard key={project.title} project={project} index={i} />
         ))}
-      </div>
 
-      <motion.div
-        initial={reduce ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, delay: 0.5 }}
-        className="text-center"
-      >
-        <pre className="text-dim-gray text-[0.4rem] sm:text-[0.45rem] leading-tight inline-block select-none">
-          <code>{ASCII_FRAME_TOP}</code>
-          <br />
-          <code>{"│  "}  More projects available on request  {"  │"}</code>
-          <br />
-          <code>{ASCII_FRAME_BOT}</code>
-        </pre>
-      </motion.div>
+        <motion.div
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.5 }}
+          className="grid place-items-center md:col-span-2 lg:col-span-1"
+        >
+          <pre className="text-dim-gray text-[0.4rem] sm:text-[0.45rem] leading-tight select-none">
+            <code>{ASCII_FRAME_TOP}</code>
+            <br />
+            <code>{"│  "}  More projects available on request  {"  │"}</code>
+            <br />
+            <code>{ASCII_FRAME_BOT}</code>
+          </pre>
+        </motion.div>
+      </div>
     </div>
   );
 }
