@@ -1,8 +1,10 @@
 "use client";
 
-import { type ReactNode, useState, useEffect, useRef } from "react";
+import { Fragment, type ReactNode, useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion, MotionConfig, type Variants } from "motion/react";
 import { List, X } from "@phosphor-icons/react";
+import { Link } from "react-router";
+import { LANGUAGES, useI18n } from "~/lib/i18n";
 import { useTerminalTabs, TABS, type TabId } from "~/hooks/useTerminalTabs";
 
 interface TerminalLayoutProps {
@@ -74,6 +76,34 @@ function TabButton({
   );
 }
 
+function LanguageSwitch() {
+  const { lang, t } = useI18n();
+  return (
+    <nav aria-label={t.layout.language} className="-my-2 ml-auto flex shrink-0 items-center text-xs text-dim-gray">
+      <span aria-hidden>[</span>
+      {LANGUAGES.map((option, i) => (
+        <Fragment key={option.lang}>
+          {i > 0 && <span aria-hidden>|</span>}
+          <Link
+            to={option.path}
+            lang={option.lang}
+            hrefLang={option.lang}
+            aria-label={option.name}
+            aria-current={option.lang === lang ? "true" : undefined}
+            className={`px-2 py-2.5 uppercase transition-colors duration-150
+              focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-yellow-accent ${
+                option.lang === lang ? "font-bold text-matrix-green" : "hover:text-yellow-accent"
+              }`}
+          >
+            {option.lang}
+          </Link>
+        </Fragment>
+      ))}
+      <span aria-hidden>]</span>
+    </nav>
+  );
+}
+
 export function TerminalLayout({
   home,
   about,
@@ -82,6 +112,7 @@ export function TerminalLayout({
   contact,
   footer,
 }: TerminalLayoutProps) {
+  const { t } = useI18n();
   const { activeTab, setActiveTab } = useTerminalTabs();
   const [time, setTime] = useState("");
   const [history, setHistory] = useState<TabId[]>(["home"]);
@@ -157,6 +188,7 @@ export function TerminalLayout({
           <span className="text-matrix-green"> — bash</span>
           <span className="text-dim-gray ml-2 hidden sm:inline">80×24</span>
         </span>
+        <LanguageSwitch />
       </div>
 
       <div className="flex shrink-0 bg-dark-bg border-b border-surface relative">
@@ -174,7 +206,7 @@ export function TerminalLayout({
         <button
           onClick={() => setMobileMenuOpen((v) => !v)}
           className="md:hidden flex items-center gap-2 px-4 py-2 text-xs font-mono text-dim-gray hover:text-terminal-gray transition-colors"
-          aria-label="Toggle menu"
+          aria-label={t.layout.menu}
         >
           {mobileMenuOpen ? <X size={16} weight="duotone" /> : <List size={16} weight="duotone" />}
           <span>{TABS.find((t) => t.id === activeTab)?.label}</span>

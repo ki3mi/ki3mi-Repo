@@ -6,8 +6,10 @@ import { SectionHeader } from "~/components/SectionHeader";
 import { AsciiAt } from "~/components/ascii/AsciiAt";
 import { AsciiButton } from "~/components/ascii/AsciiButton";
 import { Envelope, GithubLogo, LinkedinLogo, WhatsappLogo } from "@phosphor-icons/react";
+import { useI18n } from "~/lib/i18n";
 
 export function ContactSection() {
+  const { contact: t } = useI18n().t;
   const [formState, setFormState] = useState({ name: "", email: "", message: "" });
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -43,8 +45,8 @@ export function ContactSection() {
 
   return (
     <div className="space-y-8">
-      <SectionHeader command="./send_message" args="--to developer" title="Contact">
-        Have a project in mind or just want to say hi? Drop me a message.
+      <SectionHeader command="./send_message" args="--to developer" title={t.title}>
+        {t.intro}
       </SectionHeader>
 
       <div className="grid md:grid-cols-5 gap-6 sm:gap-8 items-start">
@@ -56,17 +58,17 @@ export function ContactSection() {
         >
           <div className="border border-surface bg-dark-bg p-4 sm:p-5 space-y-3 sm:space-y-4">
             <p className="text-[10px] sm:text-xs text-dim-gray font-mono">
-              <span className="text-yellow-accent">$</span> find_me_online
+              <span className="text-yellow-accent">$</span> {t.online}
             </p>
             <div className="space-y-2 sm:space-y-3">
               {[
                 { icon: GithubLogo, label: "GitHub", handle: "https://github.com/ki3mi", url:"https://github.com/ki3mi" },
                 { icon: LinkedinLogo, label: "LinkedIn", handle: "@joseccente", url:"https://www.linkedin.com/in/jose-carlos-ccente-mejia-3b2b37278/" },
-                { icon: Envelope, label: "Email", handle: "ki3minpc@gmail.com", url:"mailto:ki3minpc@gmail.com" },
-                { icon: WhatsappLogo, label: "WhatsApp", handle: "+51 999690202", url:"https://wa.me/51999690202?text=Hola%20Jose!%20Vi%20tu%20portfolio%20y%20me%20gustaria%20contactarme%20contigo." },
+                { icon: Envelope, label: t.email, handle: "ki3minpc@gmail.com", url:"mailto:ki3minpc@gmail.com" },
+                { icon: WhatsappLogo, label: "WhatsApp", handle: "+51 999690202", url: `https://wa.me/51999690202?text=${encodeURIComponent(t.whatsappMessage)}` },
               ].map((link) => (
                 <a
-                  key={link.label}
+                  key={link.handle}
                   href={link.url}
                   target={link.url.startsWith('mailto:') || link.url === '#' ? undefined : '_blank'}
                   rel="noopener noreferrer"
@@ -97,7 +99,7 @@ export function ContactSection() {
         >
           <div className="space-y-1">
             <label className="text-[10px] sm:text-xs text-dim-gray font-mono">
-              <span className="text-matrix-green">$</span> enter_name
+              <span className="text-matrix-green">$</span> {t.name}
             </label>
             <input
               type="text"
@@ -107,13 +109,13 @@ export function ContactSection() {
               className="w-full bg-dark-bg border border-surface px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm text-terminal-gray font-mono
                 focus:border-matrix-green focus:outline-none transition-colors duration-200
                 placeholder:text-dim-gray/40"
-              placeholder="John Developer"
+              placeholder={t.namePlaceholder}
             />
           </div>
 
           <div className="space-y-1">
             <label className="text-[10px] sm:text-xs text-dim-gray font-mono">
-              <span className="text-matrix-green">$</span> enter_email
+              <span className="text-matrix-green">$</span> {t.emailField}
             </label>
             <input
               type="email"
@@ -123,13 +125,13 @@ export function ContactSection() {
               className="w-full bg-dark-bg border border-surface px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm text-terminal-gray font-mono
                 focus:border-matrix-green focus:outline-none transition-colors duration-200
                 placeholder:text-dim-gray/40"
-              placeholder="john@example.com"
+              placeholder={t.emailPlaceholder}
             />
           </div>
 
           <div className="space-y-1">
             <label className="text-[10px] sm:text-xs text-dim-gray font-mono">
-              <span className="text-matrix-green">$</span> compose_message
+              <span className="text-matrix-green">$</span> {t.message}
             </label>
             <textarea
               value={formState.message}
@@ -139,17 +141,17 @@ export function ContactSection() {
               className="w-full bg-dark-bg border border-surface px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm text-terminal-gray font-mono resize-none
                 focus:border-matrix-green focus:outline-none transition-colors duration-200
                 placeholder:text-dim-gray/40"
-              placeholder="Hello! I'd like to..."
+              placeholder={t.messagePlaceholder}
             />
           </div>
 
           <div className="pr-2">
             <AsciiButton type="submit" disabled={sending || sent} className="w-full mr-0">
-              {sending ? "Sending..." : sent ? "✓ Message sent!" : "$ ./send_message"}
+              {sending ? t.sending : sent ? t.sent : t.send}
             </AsciiButton>
           </div>
           <p role="status" className="min-h-4 text-xs text-yellow-accent">
-            {failed && "ERR: message not sent. Try again or email me directly."}
+            {failed && t.failed}
           </p>
         </motion.form>
       </div>

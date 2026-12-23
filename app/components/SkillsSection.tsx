@@ -4,116 +4,103 @@ import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { SectionHeader } from "~/components/SectionHeader";
 import { SkillSphere } from "~/components/ascii/SkillSphere";
+import { CONCEPTS, STACK, type Tech } from "~/lib/skills";
+import { useI18n } from "~/lib/i18n";
+import { openTab } from "~/lib/tabs";
 
-const skills = [
-  { name: "React", level: 5, category: "frontend" },
-  { name: "Spring Boot", level: 4, category: "backend" },
-  { name: "JavaScript", level: 5, category: "language" },
-  { name: "Java", level: 4, category: "language" },
-  { name: "Python", level: 4, category: "language" },
-  { name: "CSS", level: 5, category: "frontend" },
-  { name: "TailwindCSS", level: 5, category: "frontend" },
-  { name: "Git", level: 4, category: "tools" },
-  { name: "MySQL", level: 4, category: "backend" },
-];
+const sphereItems = STACK.flatMap(({ items }) => items);
 
-const skillImages: Record<string, string> = {
-  React: "/react.png",
-  "Spring Boot": "/springboot.png",
-  JavaScript: "/javascript.png",
-  Java: "/java.png",
-  Python: "/python.png",
-  CSS: "/css.png",
-  TailwindCSS: "/tailwindcss.png",
-  Git: "/git.png",
-  MySQL: "/mysql.png",
-};
-
-const sphereItems = skills.map(({ name }) => ({ name, image: skillImages[name] }));
-
-function SkillIcon({ name }: { name: string }) {
-  return (
-    <span
-      className="inline-block shrink-0 w-6 h-6 sm:w-7 sm:h-7"
-      style={{
-        mask: `url(${skillImages[name]}) no-repeat center / contain`,
-        WebkitMask: `url(${skillImages[name]}) no-repeat center / contain`,
-        backgroundColor: "currentColor",
-      }}
-    />
-  );
-}
-
-function SkillBadge({
-  name,
-  level,
-  index,
-  onActive,
-}: {
-  name: string;
-  level: number;
-  index: number;
-  onActive: (name: string | null) => void;
-}) {
+function ConceptItem({ concept, index }: { concept: (typeof CONCEPTS)[number]; index: number }) {
   const reduce = useReducedMotion();
-  const img = skillImages[name];
+  const { skills } = useI18n().t;
+  const { name, detail } = skills.concepts[concept.id];
 
   return (
-    <motion.div
+    <motion.li
       initial={reduce ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.06 }}
-      onPointerEnter={() => onActive(name)}
-      onPointerLeave={() => onActive(null)}
-      className="group relative"
+      className="flex flex-col gap-2 border border-matrix-green/25 bg-dark-bg p-4 sm:p-5"
     >
-      <div
-        className="border border-surface bg-dark-bg p-3 sm:p-4 flex flex-col items-center gap-2
-          hover:border-yellow-accent/60 hover:-translate-y-1 hover:shadow-[4px_4px_0_#4a4502] transition-all duration-200 cursor-default
-          text-terminal-gray group-hover:text-yellow-accent"
+      <h3 className="text-sm sm:text-base font-bold text-matrix-green">{name}</h3>
+      <p className="flex-1 text-xs sm:text-sm text-terminal-gray leading-relaxed">{detail}</p>
+      <button
+        type="button"
+        onClick={() => openTab("4")}
+        aria-label={skills.usedIn(concept.project)}
+        className="self-start py-1 text-xs text-yellow-accent underline-offset-4 hover:underline cursor-pointer
+          focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-accent"
       >
-        {img && <SkillIcon name={name} />}
-        <span className="text-[10px] sm:text-xs font-mono text-dim-gray group-hover:text-terminal-gray transition-colors duration-300 text-center">
-          {name}
-        </span>
-        <div className="w-full flex gap-[2px]" role="img" aria-label={`Nivel ${level} de 5`}>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div
-              key={i}
-              className={`h-1 flex-1 transition-all duration-500 ${
-                i < level
-                  ? "bg-matrix-green group-hover:bg-yellow-accent"
-                  : "bg-surface"
-              }`}
-            />
-          ))}
-        </div>
-      </div>
-    </motion.div>
+        → {concept.project}
+      </button>
+    </motion.li>
+  );
+}
+
+function TechItem({ tech, onActive }: { tech: Tech; onActive: (name: string | null) => void }) {
+  const mask = `url(${tech.image}) no-repeat center / contain`;
+
+  return (
+    <li
+      onPointerEnter={() => onActive(tech.name)}
+      onPointerLeave={() => onActive(null)}
+      className="group flex items-center gap-3 border border-surface bg-dark-bg px-3 py-2 text-terminal-gray
+        transition-colors duration-200 hover:border-yellow-accent/60 hover:text-yellow-accent"
+    >
+      <span
+        aria-hidden
+        className="h-6 w-6 shrink-0 bg-current"
+        style={{ mask, WebkitMask: mask }}
+      />
+      <span className="min-w-0">
+        <span className="block text-xs sm:text-sm">{tech.name}</span>
+        {tech.projects.length > 0 && (
+          <span className="block text-[10px] text-dim-gray">{tech.projects.join(", ")}</span>
+        )}
+      </span>
+    </li>
   );
 }
 
 export function SkillsSection() {
   const [active, setActive] = useState<string | null>(null);
+  const { skills } = useI18n().t;
 
   return (
-    <div className="space-y-8">
-      <SectionHeader command="cat" args="~/tech_stack.json" title="Tech_Stack">
-        Tools and technologies I use daily to bring ideas to life.
-      </SectionHeader>
+    <div className="space-y-14">
+      <div className="space-y-8">
+        <SectionHeader command="cat" args="~/knowledge.md" title={skills.knowledgeTitle}>
+          {skills.knowledgeIntro}
+        </SectionHeader>
 
-      <div className="grid lg:grid-cols-2 gap-8 items-center">
-        <SkillSphere items={sphereItems} active={active} className="h-[300px] sm:h-[400px]" />
-        <div className="grid grid-cols-3 gap-3 sm:gap-4">
-          {skills.map((skill, i) => (
-            <SkillBadge
-              key={skill.name}
-              name={skill.name}
-              level={skill.level}
-              index={i}
-              onActive={setActive}
-            />
+        <ul className="grid gap-3 sm:gap-4 md:grid-cols-2">
+          {CONCEPTS.map((concept, i) => (
+            <ConceptItem key={concept.id} concept={concept} index={i} />
           ))}
+        </ul>
+      </div>
+
+      <div className="space-y-8">
+        <SectionHeader command="cat" args="~/tech_stack.json" title={skills.stackTitle}>
+          {skills.stackIntro}
+        </SectionHeader>
+
+        <div className="grid lg:grid-cols-2 gap-8 items-center">
+          <SkillSphere items={sphereItems} active={active} className="h-[300px] sm:h-[400px]" />
+          <div className="space-y-5">
+            {STACK.map(({ group, items }) => (
+              <div key={group}>
+                <h3 className="mb-2 text-xs text-dim-gray">
+                  <span className="text-matrix-green">#</span> {skills.groups[group]}
+                </h3>
+                <ul className="grid grid-cols-2 gap-2">
+                  {items.map((tech) => (
+                    <TechItem key={tech.name} tech={tech} onActive={setActive} />
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

@@ -21,14 +21,6 @@ export const ASCII_TERMINAL = `
 
 export const SEPARATOR = `══════════════════════════════════════════════`;
 
-export const BOOT_LINES = [
-  "[  OK  ] Loading kernel modules...",
-  "[  OK  ] Initializing dev environment v2.0.4",
-  "[  OK  ] Mounting /workspace",
-  "[  OK  ] Starting web services...",
-  "[  OK  ] Full-stack developer system ready.",
-];
-
 export const PIXEL_HEART = `
   ██    ██
 ████████████

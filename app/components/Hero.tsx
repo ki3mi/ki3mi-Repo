@@ -3,19 +3,20 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Terminal } from "@phosphor-icons/react";
-import { BOOT_LINES } from "~/lib/ascii-art";
+import { openTab } from "~/lib/tabs";
+import { useI18n } from "~/lib/i18n";
 import { AsciiButton } from "~/components/ascii/AsciiButton";
 import { AsciiLogo } from "~/components/ascii/AsciiLogo";
 import { SimulatedTerminal } from "~/components/SimulatedTerminal";
 
 function BootSequence({ onComplete }: { onComplete: () => void }) {
-  const [visibleLines, setVisibleLines] = useState<string[]>([]);
+  const { boot } = useI18n().t.hero;
   const [currentIndex, setCurrentIndex] = useState(0);
+  const total = boot.length;
 
   useEffect(() => {
-    if (currentIndex < BOOT_LINES.length) {
+    if (currentIndex < total) {
       const timeout = setTimeout(() => {
-        setVisibleLines((prev) => [...prev, BOOT_LINES[currentIndex]]);
         setCurrentIndex((prev) => prev + 1);
       }, 150);
 
@@ -24,11 +25,11 @@ function BootSequence({ onComplete }: { onComplete: () => void }) {
       const timeout = setTimeout(onComplete, 400);
       return () => clearTimeout(timeout);
     }
-  }, [currentIndex, onComplete]);
+  }, [currentIndex, total, onComplete]);
 
   return (
     <div className="font-mono text-xs sm:text-sm space-y-0.5">
-      {visibleLines.map((line, i) => (
+      {boot.slice(0, currentIndex).map((line, i) => (
         <motion.div
           key={i}
           initial={{ opacity: 0, x: -8 }}
@@ -37,7 +38,7 @@ function BootSequence({ onComplete }: { onComplete: () => void }) {
           className={line.startsWith("[  OK  ]") ? "text-matrix-green" : "text-terminal-gray"}
         >
           {line}
-          {i === visibleLines.length - 1 && currentIndex < BOOT_LINES.length && (
+          {i === currentIndex - 1 && currentIndex < total && (
             <span className="animate-blink text-matrix-green">▌</span>
           )}
         </motion.div>
@@ -58,9 +59,8 @@ type Phase = "boot" | "reveal" | "live";
 
 const SCREEN_ON_MS = 1800; // deja terminar el ensamblado del logo
 
-const openTab = (key: string) => window.dispatchEvent(new KeyboardEvent("keydown", { key }));
-
 export function Hero() {
+  const { t } = useI18n();
   const [skipIntro] = useState(hasBooted);
   const [phase, setPhase] = useState<Phase>(hasBooted ? "live" : "boot");
   const reduce = useReducedMotion();
@@ -115,19 +115,17 @@ export function Hero() {
                 <span className="glitch inline-block" data-text="Jose Ccente Mejia">Jose Ccente Mejia</span>
               </h1>
               <p className="text-sm sm:text-lg">
-                <span className="text-matrix-green">role:</span>{" "}
-                <span className="text-terminal-gray">Full-Stack Web Developer</span>
+                <span className="text-matrix-green">{t.hero.roleLabel}:</span>{" "}
+                <span className="text-terminal-gray">{t.hero.role}</span>
               </p>
               <p className="text-sm sm:text-base">
-                <span className="text-matrix-green">status:</span>{" "}
-                <span className="text-yellow-accent">Listo para construir</span>
+                <span className="text-matrix-green">{t.hero.statusLabel}:</span>{" "}
+                <span className="text-yellow-accent">{t.hero.status}</span>
               </p>
             </div>
 
             <p className="text-xs sm:text-sm text-dim-gray max-w-2xl leading-relaxed">
-              Estudiante de Ingeniería de Sistemas y desarrollador Full Stack
-              en formación. Apasionado por construir aplicaciones web con
-              React, TypeScript, Node.js, Express y MySQL.
+              {t.hero.intro}
             </p>
 
             <div className="flex flex-wrap gap-4 pt-1">

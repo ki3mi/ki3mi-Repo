@@ -5,11 +5,13 @@ import { SectionHeader } from "~/components/SectionHeader";
 import { TiltCard } from "~/components/ascii/TiltCard";
 import { FolderOpen, ArrowSquareOut, GitBranch, type Icon } from "@phosphor-icons/react";
 import { NODO_REPO_URL, NODO_URL, SENDA_REPO_URL, SENDA_URL } from "~/lib/links";
+import type { Dictionary } from "~/lib/i18n/es";
+import { useI18n } from "~/lib/i18n";
 import { ASCII_FRAME_TOP, ASCII_FRAME_BOT } from "~/lib/ascii-art";
 
 interface Project {
-  title: string;
-  description: string;
+  /** La descripción de cada proyecto está en `lib/i18n`. */
+  title: keyof Dictionary["projects"]["descriptions"];
   tech: string[];
   year: string;
   repo: string;
@@ -20,8 +22,6 @@ interface Project {
 const projects: Project[] = [
   {
     title: "Senda-AI",
-    description:
-      "Open source desktop app (Electron + React) to organize courses, materials and study progress locally, with a built-in MCP server that lets AI agents query content and register progress. (Espacio de estudio)",
     tech: ["Electron", "React", "SQLite", "MCP"],
     year: "2026",
     repo: SENDA_REPO_URL,
@@ -30,7 +30,6 @@ const projects: Project[] = [
   },
   {
     title: "MxFood-System",
-    description: "A web application developed with Spring Boot 3 and Java 17 for managing a Mexican restaurant. It provides a comprehensive POS (Point of Sale) system featuring menu management, sales, delivery orders, user management, and metrics.",
     tech: ["Java", "Spring Boot", "MySql"],
     year: "2025",
     repo: "https://github.com/ki3mi/MxFood-SpringBoot",
@@ -38,7 +37,6 @@ const projects: Project[] = [
   },
   {
     title: "Tecnology-Store",
-    description: "Landing page and product catalog for Tecnology store with Next Js and Tailwind Css.",
     tech: ["Javascript", "Next Js", "Tailwind Css"],
     year: "2024",
     repo: "https://github.com/ki3mi/Tecnology-store",
@@ -46,8 +44,6 @@ const projects: Project[] = [
   },
   {
     title: "Nodo-RAG",
-    description:
-      "Online store with a RAG assistant that answers from its own catalog, reading prices and stock live from PostgreSQL. Hybrid retrieval with pgvector and local models through Ollama, plus an admin panel.",
     tech: ["React", "FastAPI", "pgvector", "Ollama"],
     year: "2026",
     repo: NODO_REPO_URL,
@@ -56,7 +52,6 @@ const projects: Project[] = [
   },
   {
     title: "TheMazeWarrior",
-    description: "A platformer game featuring jumping, dashing, double-jumping, lives, and coin collection mechanics. Developed using C# and Unity.",
     tech: ["C#", "Unity 2D"],
     year: "2024",
     repo: "https://github.com/ki3mi/TheMazeWarrior",
@@ -64,7 +59,6 @@ const projects: Project[] = [
   },
   {
     title: "LAKSHMI",
-    description: "A landing page for a music producer built with Next.js and Supabase. The page leverages a Retro Synthwave aesthetic and Parallax animations. (Under construction)",
     tech: ["Next Js", "Javascript", "TailwindCss"],
     year: "2026",
     repo: "https://github.com/ki3mi/LAKSHMI-landing-page",
@@ -92,6 +86,7 @@ function ProjectLink({ href, icon: Icon, label, title }: { href: string; icon: I
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
   const reduce = useReducedMotion();
+  const { projects: t } = useI18n().t;
   const featured = Boolean(project.image);
 
   return (
@@ -123,7 +118,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               <div className="p-4 pb-0 sm:p-5 sm:pr-0 sm:w-1/2 shrink-0 [transform:translateZ(30px)]">
                 <img
                   src={project.image}
-                  alt={`Vista previa de ${project.title}`}
+                  alt={t.preview(project.title)}
                   loading="lazy"
                   className="w-full h-36 sm:h-full sm:max-h-60 object-cover object-top border border-matrix-green/40"
                 />
@@ -139,7 +134,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               </div>
 
               <p className="text-[11px] sm:text-xs text-dim-gray leading-relaxed flex-1">
-                {project.description}
+                {t.descriptions[project.title]}
               </p>
 
               <div className="flex flex-wrap gap-1.5 sm:gap-2 [transform:translateZ(14px)]">
@@ -151,9 +146,9 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               </div>
 
               <div className="flex flex-wrap items-center gap-3 text-[11px] sm:text-xs [transform:translateZ(24px)]">
-                <ProjectLink href={project.repo} icon={GitBranch} label="repo" title={project.title} />
+                <ProjectLink href={project.repo} icon={GitBranch} label={t.repo} title={project.title} />
                 {project.link && project.link !== project.repo && (
-                  <ProjectLink href={project.link} icon={ArrowSquareOut} label="link" title={project.title} />
+                  <ProjectLink href={project.link} icon={ArrowSquareOut} label={t.link} title={project.title} />
                 )}
               </div>
             </div>
@@ -165,12 +160,13 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 }
 
 export function ProjectsSection() {
+  const { projects: t } = useI18n().t;
   const reduce = useReducedMotion();
 
   return (
     <div className="space-y-8">
-      <SectionHeader command="ls" args="-la ~/projects/" title="Projects">
-        A selection of projects I&apos;ve built. Each one taught me something new.
+      <SectionHeader command="ls" args="-la ~/projects/" title={t.title}>
+        {t.intro}
       </SectionHeader>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -187,7 +183,7 @@ export function ProjectsSection() {
           <pre className="text-dim-gray text-[0.4rem] sm:text-[0.45rem] leading-tight select-none">
             <code>{ASCII_FRAME_TOP}</code>
             <br />
-            <code>{"│  "}  More projects available on request  {"  │"}</code>
+            <code>{"│  "}  {t.more}  {"  │"}</code>
             <br />
             <code>{ASCII_FRAME_BOT}</code>
           </pre>

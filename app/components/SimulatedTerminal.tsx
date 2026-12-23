@@ -3,43 +3,19 @@
 import { useState, useEffect, useRef } from "react";
 import { useReducedMotion } from "motion/react";
 import { AsciiEdge } from "~/components/ascii/AsciiEdge";
+import { useI18n } from "~/lib/i18n";
+import { TERMINAL_SKILLS } from "~/lib/skills";
 
 const PROCESSES = [
   "  PID  COMMAND           STATUS  ",
-  "    1  react dev         running ",
-  "    2  java spring       running ",
-  "    3  node express      running ",
-  "    4  mysql server      running ",
-  "    5  tailwind watch    running ",
-  "    6  git               running ",
+  "    1  ollama serve      running ",
+  "    2  fastapi uvicorn   running ",
+  "    3  postgres pgvector running ",
+  "    4  mcp server        running ",
+  "    5  java spring       running ",
+  "    6  react dev         running ",
+  "    7  git               running ",
 ];
-
-interface SkillDef {
-  name: string;
-  bar: string;
-}
-
-const SKILLS: SkillDef[] = [
-  { name: "React", bar: "[████████░░]  80%" },
-  { name: "SpringBoot", bar: "[██████░░░░]  60%" },
-  { name: "JavaScript", bar: "[████████░░]  80%" },
-  { name: "Python", bar: "[██████░░░░]  60%" },
-  { name: "CSS", bar: "[████████░░]  80%" },
-  { name: "Tailwind", bar: "[████████░░]  80%" },
-  { name: "Git", bar: "[██████░░░░]  60%" },
-  { name: "MySQL", bar: "[██████░░░░]  60%" },
-];
-
-const SKILL_IMG: Record<string, string> = {
-  React: "/react.png",
-  SpringBoot: "/springboot.png",
-  JavaScript: "/javascript.png",
-  Python: "/python.png",
-  CSS: "/css.png",
-  Tailwind: "/tailwindcss.png",
-  Git: "/git.png",
-  MySQL: "/mysql.png",
-};
 
 const PROJECTS = [
   "  Senda-AI",
@@ -87,28 +63,18 @@ function Prompt() {
   );
 }
 
-function SkillBar({ skill }: { skill: SkillDef }) {
-  const [, filled, empty, percent] = skill.bar.match(/\[(█*)(░*)\]\s*(\S+)/) ?? [];
+function SkillRow({ name, project }: (typeof TERMINAL_SKILLS)[number]) {
   return (
-    <div className="flex items-center gap-2 text-terminal-gray">
-      <span
-        className="inline-block w-3 h-3 shrink-0 bg-matrix-green"
-        style={{
-          mask: `url(${SKILL_IMG[skill.name]}) center/contain no-repeat`,
-          WebkitMask: `url(${SKILL_IMG[skill.name]}) center/contain no-repeat`,
-        }}
-      />
-      <span className="w-[72px] shrink-0">{skill.name}</span>
-      <span className="whitespace-pre">
-        <span className="text-matrix-green">{filled}</span>
-        <span className="text-matrix-green/25">{empty}</span>
-        <span className="text-yellow-accent"> {percent}</span>
-      </span>
+    <div className="flex gap-2 pl-3">
+      <span className="w-[72px] shrink-0 text-terminal-gray">{name}</span>
+      <span className="text-matrix-green">→</span>
+      <span className="text-yellow-accent">{project}</span>
     </div>
   );
 }
 
 function CommandOutput({ cmd, index }: { cmd: CommandDef; index: number }) {
+  const { greeting } = useI18n().t.hero;
   if (cmd.type === "readme") {
     return (
       <>
@@ -116,12 +82,14 @@ function CommandOutput({ cmd, index }: { cmd: CommandDef; index: number }) {
           {cmd.output.join("\n")}
         </div>
         <div className="text-terminal-gray pt-1">
-          My name is Jose Ccente, or <span className="text-matrix-green font-bold">ki3mi</span> to my friends
+          {greeting.before}
+          <span className="text-matrix-green font-bold">ki3mi</span>
+          {greeting.after}
         </div>
       </>
     );
   }
-  if (index === 1) return SKILLS.map((skill) => <SkillBar key={skill.name} skill={skill} />);
+  if (index === 1) return TERMINAL_SKILLS.map((skill) => <SkillRow key={skill.name} {...skill} />);
   return cmd.output.map((line, i) => {
     const [before, after] = line.split("running");
     return (

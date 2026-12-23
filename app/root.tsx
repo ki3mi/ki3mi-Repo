@@ -9,6 +9,7 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import { LANGUAGES, useI18n } from "~/lib/i18n";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
@@ -26,9 +27,10 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
-  const crt = pathname === "/";
+  const { lang } = useI18n();
+  const crt = LANGUAGES.some(({ path }) => path === pathname.replace(/(.)\/$/, "$1"));
   return (
-    <html lang="en" className={crt ? "crt" : undefined}>
+    <html lang={lang} className={crt ? "crt" : undefined}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -49,15 +51,16 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const { t } = useI18n();
   let message = "Oops!";
-  let details = "An unexpected error occurred.";
+  let details = t.error.generic;
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
+    message = error.status === 404 ? "404" : t.error.title;
     details =
       error.status === 404
-        ? "The requested page could not be found."
+        ? t.error.notFound
         : error.statusText || details;
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
